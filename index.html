@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مقياس الصدق والصراحة للأصدقاء 🎭</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+        }
+        h1 {
+            color: #764ba2;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+        select, button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        select:focus {
+            border-color: #764ba2;
+            outline: none;
+        }
+        button {
+            background-color: #FF4B2B;
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s ease;
+            margin-top: 15px;
+        }
+        button:hover {
+            background-color: #FF416C;
+            transform: scale(1.02);
+        }
+        .result-box {
+            margin-top: 25px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            display: none;
+            border: 2px dashed #764ba2;
+        }
+        .stat-item {
+            margin: 12px 0;
+            text-align: right;
+        }
+        .stat-name {
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        .bar-container {
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            height: 15px;
+            overflow: hidden;
+        }
+        .bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 10px;
+            transition: width 1s ease-in-out;
+        }
+        .charisma { background-color: #ff9f43; }
+        .fun { background-color: #00d2d3; }
+        .stingy { background-color: #ff6b6b; }
+        .generous { background-color: #1dd1a1; }
+        
+        .funny-comment {
+            margin-top: 15px;
+            font-style: italic;
+            font-weight: bold;
+            color: #d63031;
+        }
+        .special-thanks {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #ffeaa7;
+            border-radius: 8px;
+            color: #d63031;
+            font-size: 14px;
+            font-weight: bold;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎭 كاشف الأصدقاء الفضيحة</h1>
+    <p>اختر اسم صديقك واكتشف الحقيقة المرة!</p>
+
+    <!-- قائمة أسماء الأصدقاء -->
+    <select id="friendSelect">
+        <option value="">-- اختر اسم صديقك/صديقتك --</option>
+        <option value="إسلام">إسلام</option>
+        <option value="إسحاق">إسحاق</option>
+        <option value="إزيس">إزيس</option>
+        <option value="إبتسام">إبتسام</option>
+        <option value="سهام">سهام</option>
+        <option value="آية">آية</option>
+        <option value="صفاء">صفاء</option>
+        <option value="سلسبيل">سلسبيل</option>
+        <option value="غزلان">غزلان</option>
+    </select>
+
+    <button onclick="analyzeFriend()">تحليل الشخصية 🔥</button>
+
+    <!-- منطقة عرض النتائج -->
+    <div id="resultBox" class="result-box">
+        <h2 id="friendTitle" style="color: #764ba2; margin-top:0;"></h2>
+        
+        <div class="stat-item">
+            <div class="stat-name"><span>😎 الكاريزما:</span> <span id="charismaVal">0%</span></div>
+            <div class="bar-container"><div id="charismaBar" class="bar charisma"></div></div>
+        </div>
+
+        <div class="stat-item">
+            <div class="stat-name"><span>😂 نسبة الضحك:</span> <span id="funVal">0%</span></div>
+            <div class="bar-container"><div id="funBar" class="bar fun"></div></div>
+        </div>
+
+        <div class="stat-item">
+            <div class="stat-name"><span>🌵 البخل:</span> <span id="stingyVal">0%</span></div>
+            <div class="bar-container"><div id="stingyBar" class="bar stingy"></div></div>
+        </div>
+
+        <div class="stat-item">
+            <div class="stat-name"><span>🎁 الكرم:</span> <span id="generousVal">0%</span></div>
+            <div class="bar-container"><div id="generousBar" class="bar generous"></div></div>
+        </div>
+
+        <div id="funnyComment" class="funny-comment"></div>
+        <div id="thanksBox" class="special-thanks">
+            💖 شكر خاص جداً لكِ على وجودكِ الرائع والطاقة الإيجابية التي تضفينها دائماً! ✨
+        </div>
+    </div>
+</div>
+
+<script>
+    const comments = [
+        "يحتاج إنعاش لكاريزمته فوراً! 🚨",
+        "إذا عزملك على شاي، يسترد ثمن الكأس! ☕😂",
+        "ضحكته تجلب السعادة، بس محفظته مقفولة بكلمة سر! 🔐",
+        "كريم جداً.. بس في توزيع النصائح والأوامر! 📢",
+        "أسطورة في الكاريزما، بس البخل عنده موهبة نادرة! 🌵"
+    ];
+
+    // إضافة غزلان إلى قائمة الشكر الخاص
+    const femaleFriends = ["إزيس", "إبتسام", "سهام", "آية", "صفاء", "سلسبيل", "غزلان"];
+
+    function getHash(str) {
+        let hash = 0;
+        for (let i = 0; i < str.length; i++) {
+            hash = str.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        return Math.abs(hash);
+    }
+
+    function analyzeFriend() {
+        const select = document.getElementById('friendSelect');
+        const name = select.value;
+
+        if (!name) {
+            alert("من فضلك اختر صديقاً أولاً!");
+            return;
+        }
+
+        const hash = getHash(name);
+
+        const charisma = (hash % 80) + 20; 
+        const fun = ((hash * 2) % 90) + 10;
+        const stingy = ((hash * 3) % 100);
+        const generous = 100 - stingy;
+
+        document.getElementById('friendTitle').innerText = "تحليل شخصية: " + name;
+        
+        setStat('charisma', charisma);
+        setStat('fun', fun);
+        setStat('stingy', stingy);
+        setStat('generous', generous);
+
+        const randomComment = comments[hash % comments.length];
+        document.getElementById('funnyComment').innerText = randomComment;
+
+        // إظهار الشكر الخاص للأسماء المحددة
+        const thanksBox = document.getElementById('thanksBox');
+        if (femaleFriends.includes(name)) {
+            thanksBox.style.display = 'block';
+        } else {
+            thanksBox.style.display = 'none';
+        }
+
+        document.getElementById('resultBox').style.display = 'block';
+    }
+
+    function setStat(id, value) {
+        document.getElementById(id + 'Val').innerText = value + '%';
+        document.getElementById(id + 'Bar').style.width = value + '%';
+    }
+</script>
+
+</body>
+</html>
